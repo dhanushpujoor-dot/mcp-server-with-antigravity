@@ -51,5 +51,37 @@ def list_folders(path: str = "") -> list:
     ]
 
 
+@mcp.tool()
+def create_file(path: str, content: str = "") -> str:
+    """Create a file inside Desktop with optional content."""
+    target = get_safe_path(path)
+
+    if target.exists():
+        raise ValueError("File or folder already exists")
+
+    if not target.parent.is_dir():
+        raise ValueError("Parent directory does not exist")
+
+    target.write_text(content, encoding="utf-8")
+
+    return f"File created successfully: {target.name}"
+
+
+@mcp.tool()
+def create_folder(path: str) -> str:
+    """Create a folder inside Desktop."""
+    target = get_safe_path(path)
+
+    if target.exists():
+        raise ValueError("File or folder already exists")
+
+    if not target.parent.is_dir():
+        raise ValueError("Parent directory does not exist")
+
+    target.mkdir()
+
+    return f"Folder created successfully: {target.name}"
+
+
 if __name__ == "__main__":
     mcp.run()
