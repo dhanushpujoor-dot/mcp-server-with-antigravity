@@ -83,5 +83,25 @@ def create_folder(path: str) -> str:
     return f"Folder created successfully: {target.name}"
 
 
+@mcp.tool()
+def read_file(path: str) -> str:
+    """Read the contents of a text file inside Desktop."""
+    target = get_safe_path(path)
+
+    if not target.exists():
+        raise ValueError("File does not exist")
+
+    if not target.is_file():
+        raise ValueError("The specified path is not a file")
+
+    if target.is_symlink():
+        raise ValueError("Symbolic links are not allowed")
+
+    if target.stat().st_size > 1_000_000:
+        raise ValueError("File is too large to read (maximum 1 MB)")
+
+    return target.read_text(encoding="utf-8")
+
+
 if __name__ == "__main__":
     mcp.run()
